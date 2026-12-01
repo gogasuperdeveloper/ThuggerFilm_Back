@@ -39,3 +39,11 @@ def charge_card(number, expiry_month, expiry_year, amount):
     card.balance -= amount
     card.save()
     return card
+
+
+def refund_card(card, amount):
+    if amount <= 0:
+        raise PaymentError("Невірна сума повернення")
+    card.balance += amount
+    card.save()
+    return card
