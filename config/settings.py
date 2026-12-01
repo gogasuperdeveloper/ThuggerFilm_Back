@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "users",
     "payments",
     "movies",
+    "catalog",
 ]
 
 MIDDLEWARE = [
