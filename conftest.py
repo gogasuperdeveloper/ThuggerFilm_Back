@@ -41,3 +41,25 @@ def card(db):
         expiry_year=2030,
         balance=Decimal("1000.00"),
     )
+
+
+@pytest.fixture
+def staff_user(db):
+    return User.objects.create_user(
+        username="staff",
+        email="staff@example.com",
+        password="StaffPass123",
+        is_staff=True,
+    )
+
+
+@pytest.fixture
+def staff_client(staff_user):
+    client = APIClient()
+    response = client.post(
+        "/api/auth/login/",
+        {"username": "staff", "password": "StaffPass123"},
+        format="json",
+    )
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access']}")
+    return client
