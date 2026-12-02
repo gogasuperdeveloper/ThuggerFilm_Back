@@ -8,5 +8,7 @@ urlpatterns = [
     path("api/", include("movies.urls")),
     path("api/", include("catalog.urls")),
     path("api/bookings/", include("bookings.urls")),
+tickets
     path("api/bookings/", include("tickets.urls")),
+main
 ]
