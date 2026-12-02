@@ -1,4 +1,5 @@
 import pytest
+
 from bookings.models import Booking
 from catalog.models import Hall, Session
 from movies.models import Movie
