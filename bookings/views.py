@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -50,4 +50,26 @@ class BookingCreateView(APIView):
                 "is_paid": booking.is_paid,
             },
             status=status.HTTP_201_CREATED,
+        )
+
+
+class SessionSeatsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, pk):
+        session = Session.objects.filter(id=pk).first()
+        if session is None:
+            return Response(
+                {"detail": "Сеанс не знайдено"}, status=status.HTTP_404_NOT_FOUND
+            )
+        taken = [
+            {"row": booking.row, "seat": booking.seat}
+            for booking in Booking.objects.filter(session=session)
+        ]
+        return Response(
+            {
+                "rows": session.hall.rows,
+                "seats_per_row": session.hall.seats_per_row,
+                "taken": taken,
+            }
         )
