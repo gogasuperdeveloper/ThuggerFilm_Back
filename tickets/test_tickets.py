@@ -99,3 +99,22 @@ def test_my_bookings_only_own(auth_client, booking, session):
 def test_my_bookings_without_token(api_client):
     response = api_client.get("/api/bookings/my/")
     assert response.status_code == 401
+
+
+def test_my_bookings_returns_ticket_fields(auth_client, booking, card, pay_payload):
+    auth_client.post(f"/api/bookings/{booking.id}/pay/", pay_payload)
+    response = auth_client.get("/api/bookings/my/")
+    assert response.status_code == 200
+    ticket = response.data[0]
+    for field in (
+        "id",
+        "session",
+        "row",
+        "seat",
+        "is_paid",
+        "ticket_code",
+        "is_used",
+    ):
+        assert field in ticket
+    assert len(ticket["ticket_code"]) == 36
+    assert ticket["is_used"] is False

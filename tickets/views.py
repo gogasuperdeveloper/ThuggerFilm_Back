@@ -4,14 +4,14 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.models import Booking
 from payments.services import PaymentError, charge_card, refund_card
 
-from .serializers import PaySerializer, TicketSerializer
+from .serializers import PaySerializer, TicketSerializer, VerifySerializer
 
 
 class PayBookingView(APIView):
@@ -87,5 +87,30 @@ class CancelBookingView(APIView):
             booking.delete()
         return Response(
             {"detail": "Бронювання скасовано", "refunded": refunded},
+            status=status.HTTP_200_OK,
+        )
+
+
+class VerifyTicketView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request):
+        serializer = VerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        code = serializer.validated_data["ticket_code"]
+        booking = Booking.objects.filter(ticket_code=code, is_paid=True).first()
+        if booking is None:
+            return Response(
+                {"detail": "Квиток не знайдено"}, status=status.HTTP_404_NOT_FOUND
+            )
+        if booking.is_used:
+            return Response(
+                {"detail": "Квиток вже використано"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        booking.is_used = True
+        booking.save()
+        return Response(
+            {"row": booking.row, "seat": booking.seat, "session": booking.session_id},
             status=status.HTTP_200_OK,
         )
