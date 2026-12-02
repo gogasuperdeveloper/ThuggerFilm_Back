@@ -9,6 +9,10 @@ class PaySerializer(serializers.Serializer):
     expiry_year = serializers.IntegerField(min_value=2000)
 
 
+class VerifySerializer(serializers.Serializer):
+    ticket_code = serializers.CharField(max_length=36)
+
+
 class TicketSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking

@@ -55,6 +55,8 @@ def test_cancel_unpaid_booking_no_refund(auth_client, user, session, card):
     response = auth_client.post(f"/api/bookings/{booking.id}/cancel/")
     assert response.status_code == 200
     assert not Booking.objects.filter(id=booking.id).exists()
+    seats = auth_client.get(f"/api/sessions/{session.id}/seats/")
+    assert {"row": 2, "seat": 2} not in seats.data["taken"]
     card.refresh_from_db()
     assert card.balance == Decimal("1000.00")
 
